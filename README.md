@@ -3,229 +3,200 @@ Beginner‑friendly theory behind what structs are in Rust and why/when to use t
 
 ---
 
- 
+## 1. What a struct *is* (the essence)
+A **struct** is Rust’s way of letting you **bundle related data together into a single, meaningful unit**.
 
-1. What a struct is (the essence) 
+If a variable is a single value (like `i32` or `String`),  
+a struct is a **custom data type** you design to represent something real in your program.
 
-A struct is Rust’s way of letting you bundle related data together into a single, meaningful unit. 
+Think of it as:
 
-If a variable is a single value (like i32 or String), 
+> “I want to treat these pieces of data as *one thing* because they belong together.”
 
-a struct is a custom data type you design to represent something real in your program. 
+Example:
 
-Think of it as: 
+```rust
+struct User {
+    username: String,
+    age: u32,
+    active: bool,
+}
+```
 
-“I want to treat these pieces of data as one thing because they belong together.” 
+This is not just random fields — it’s a *concept*.  
+Rust forces one to think in terms of **data shapes**.
 
-Example: 
+---
 
-struct User { 
-   username: String, 
-   age: u32, 
-   active: bool, 
-} 
- 
+## 2. Why structs exist (the theory)
+Structs solve three fundamental problems:
 
-This is not just random fields — it’s a concept. 
+### A. **Grouping related data**
+Without structs, you'd pass around loose variables everywhere:
 
-Rust forces you to think in terms of data shapes. 
+```rust
+fn register(username: String, age: u32, active: bool) { ... }
+```
 
- 
+This is fragile and unclear.
 
-2. Why structs exist (the theory) 
+With a struct:
 
-Structs solve three fundamental problems: 
+```rust
+fn register(user: User) { ... }
+```
 
-A. Grouping related data 
+Now the function takes a *coherent object*, not scattered pieces.
 
-Without structs, you'd pass around loose variables everywhere: 
+---
 
-fn register(username: String, age: u32, active: bool) { ... } 
- 
+### B. **Creating new types that model your domain**
+Rust encourages you to create **types that express meaning**, not just data.
 
-This is fragile and unclear. 
+Example:
 
-With a struct: 
+```rust
+struct Point { x: f32, y: f32 }
+```
 
-fn register(user: User) { ... } 
- 
+This is not “two floats”.  
+It’s a **Point** — a concept in your program.
 
-Now the function takes a coherent object, not scattered pieces. 
+This is how Rust achieves clarity and safety without classes.
 
- 
+---
 
-B. Creating new types that model your domain 
+### C. **Attaching behavior to data**
+Rust doesn’t have classes, but structs can have methods:
 
-Rust encourages you to create types that express meaning, not just data. 
+```rust
+impl Point {
+    fn distance_from_origin(&self) -> f32 {
+        (self.x.powi(2) + self.y.powi(2)).sqrt()
+    }
+}
+```
 
-Example: 
+This is Rust’s version of “objects with methods”, but without inheritance or OOP complexity.
 
-struct Point { x: f32, y: f32 } 
- 
+---
 
-This is not “two floats”. 
+## 3. When you should use a struct
+Here are the practical signals that tell you “this should be a struct”.
 
-It’s a Point — a concept in your program. 
+### 1. **When multiple values always travel together**
+If you keep passing the same 2–5 variables around, group them.
 
-This is how Rust achieves clarity and safety without classes. 
+### 2. **When the data represents a real concept**
+User, Order, Config, Point, Color, Enemy, Song, etc.
 
- 
+### 3. **When you want to attach methods**
+If you want:
 
-C. Attaching behavior to data 
+- `user.is_adult()`
+- `point.distance_to(other)`
+- `config.load()`
 
-Rust doesn’t have classes, but structs can have methods: 
+You need a struct.
 
-impl Point { 
-   fn distance_from_origin(&self) -> f32 { 
-       (self.x.powi(2) + self.y.powi(2)).sqrt() 
-   } 
-} 
- 
+### 4. **When you want type safety**
+Instead of:
 
-This is Rust’s version of “objects with methods”, but without inheritance or OOP complexity. 
+```rust
+fn set_volume(level: u32) { ... }
+```
 
- 
+You can define:
 
-3. When you should use a struct 
+```rust
+struct Volume(u32);
+```
 
-Here are the practical signals that tell you, “This should be a struct”. 
+Now you can’t accidentally pass a random `u32` that means something else.
 
-1. When multiple values always travel together 
+---
 
-If you keep passing the same 2–5 variables around, group them. 
+## 4. What structs are *not*
+Understanding what they *aren’t* helps clarify their purpose.
 
-2. When the data represents a real concept 
+### Structs are **not**:
+- classes (no inheritance)
+- objects with identity (Rust has no GC)
+- dynamic bags of fields (fields are fixed at compile time)
+- reference types (structs live on the stack by default)
 
-User, Order, Config, Point, Color, Enemy, Song, etc. 
+### Structs **are**:
+- simple, predictable, memory‑safe data containers
+- the foundation of Rust’s type system
+- the way you model real-world concepts
 
-3. When you want to attach methods 
+---
 
-If you want: 
+## 5. The three kinds of structs (the theory behind each)
 
-user.is_adult() 
+### A. **Classic structs**
+Named fields.
 
-point.distance_to(other) 
+```rust
+struct User { name: String, age: u32 }
+```
 
-config.load() 
+Use when fields have meaning.
 
-You need a struct. 
+---
 
-4. When you want type safety 
+### B. **Tuple structs**
+Unnamed fields.
 
-Instead of: 
+```rust
+struct Color(u8, u8, u8);
+```
 
-fn set_volume(level: u32) { ... } 
- 
+Use when the meaning is obvious from context.
 
-You can define: 
+---
 
-struct Volume(u32); 
- 
+### C. **Unit structs**
+No fields.
 
-Now you can’t accidentally pass a random u32 that means something else. 
+```rust
+struct Marker;
+```
 
- 
+Used as:
+- markers
+- zero-sized types
+- type-level flags
 
-4. What structs are not 
+This is advanced but powerful.
 
-Understanding what they aren’t helps clarify their purpose. 
+---
 
-Structs are not: 
+## 6. Why Rust leans so heavily on structs
+Rust has no classes, no inheritance, and no dynamic objects by default.  
+So structs become the **core building block** for:
 
-classes (no inheritance) 
+- data modeling
+- encapsulation
+- method organization
+- type safety
+- memory layout control
+- pattern matching
 
-objects with identity (Rust has no GC) 
+They are the backbone of Rust’s design philosophy:
 
-dynamic bags of fields (fields are fixed at compile time) 
+> “Make invalid states unrepresentable.”
 
-reference types (structs live on the stack by default) 
+Structs let you encode correctness directly into your types.
 
-Structs are: 
+---
 
-simple, predictable, memory‑safe data containers 
+## 7. A mental model ( for beginners )
+Here’s the simplest way to think about structs:
 
-the foundation of Rust’s type system 
+> A struct is a custom container for data that belongs together,  
+> and a place to put methods that operate on that data.
 
-the way you model real-world concepts 
+That’s it.
 
- 
-
-5. The three kinds of structs (the theory behind each) 
-
-A. Classic structs 
-
-Named fields. 
-
-struct User { name: String, age: u32 } 
- 
-
-Use when fields have meaning. 
-
- 
-
-B. Tuple structs 
-
-Unnamed fields. 
-
-struct Color(u8, u8, u8); 
-
-Use when the meaning is obvious from context. 
-
- 
-
-C. Unit structs 
-
-No fields. 
-
-struct Marker; 
- 
-
-Used as: 
-
-markers 
-
-zero-sized types 
-
-type-level flags 
-
-This is advanced but powerful. 
-
- 
-
-6. Why Rust leans so heavily on structs 
-
-Rust has no classes, no inheritance, and no dynamic objects by default. 
-
-So, structs become the core building block for: 
-
-data modeling 
-
-encapsulation 
-
-method organization 
-
-type safety 
-
-memory layout control 
-
-pattern matching 
-
-They are the backbone of Rust’s design philosophy: 
-
-“Make invalid states unrepresentable.” 
-
-Structs let you encode correctness directly into your types. 
-
-7. A mental model for beginners 
-
-Here’s the simplest way to think about structs: 
-
-A struct is a custom container for data that belongs together, 
-
-and a place to put methods that operate on that data. 
-
-That’s it. 
-
-Everything else — ownership, borrowing, lifetimes — builds on this foundation. 
-
- 
+Everything else — ownership, borrowing, lifetimes — builds on this foundation.
